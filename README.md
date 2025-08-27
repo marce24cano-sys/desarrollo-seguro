@@ -68,8 +68,8 @@ Laboratorio completo de seguridad en aplicaciones web basado en el **OWASP Top 1
 
 1. **Clonar el repositorio:**
    ```bash
-   git clone <repository-url>
-   cd owasp-lab
+   git clone https://github.com/estrategiayseguridad/lab-curso-desarrollo-seguro.git
+   cd lab-curso-desarrollo-seguro
    ```
 
 2. **Iniciar el laboratorio:**
