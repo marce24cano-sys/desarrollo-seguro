@@ -1,0 +1,73 @@
+# Dockerfile ultra-simplificado para testing rápido
+FROM ubuntu:22.04
+
+# Evitar prompts interactivos durante la instalación
+ENV DEBIAN_FRONTEND=noninteractive
+ENV TZ=UTC
+
+# Actualizar sistema e instalar dependencias básicas
+RUN apt-get update && apt-get install -y \
+    curl \
+    wget \
+    git \
+    python3 \
+    python3-pip \
+    sqlite3 \
+    postgresql-client \
+    mysql-client \
+    jq \
+    openssl \
+    nmap \
+    openssh-server \
+    sudo \
+    && rm -rf /var/lib/apt/lists/*
+
+# Instalar sqlmap (herramienta esencial)
+RUN git clone --depth 1 https://github.com/sqlmapproject/sqlmap.git /opt/sqlmap \
+    && ln -s /opt/sqlmap/sqlmap.py /usr/local/bin/sqlmap
+
+# Instalar herramientas Python básicas
+RUN pip3 install --no-cache-dir requests urllib3
+
+# Configurar SSH
+RUN mkdir /var/run/sshd \
+    && sed -i 's/#PermitRootLogin prohibit-password/PermitRootLogin no/' /etc/ssh/sshd_config \
+    && sed -i 's/#PasswordAuthentication yes/PasswordAuthentication yes/' /etc/ssh/sshd_config \
+    && sed -i 's/#PubkeyAuthentication yes/PubkeyAuthentication yes/' /etc/ssh/sshd_config
+
+# Crear usuario para las herramientas
+RUN useradd -m -s /bin/bash security \
+    && echo 'security:security' | chpasswd \
+    && usermod -aG sudo security \
+    && echo 'security ALL=(ALL) NOPASSWD:ALL' >> /etc/sudoers
+
+# Configurar directorio de trabajo
+WORKDIR /home/security
+
+# Crear directorios para resultados
+RUN mkdir -p /home/security/results \
+    && mkdir -p /home/security/wordlists \
+    && mkdir -p /home/security/payloads \
+    && chown -R security:security /home/security \
+    && echo -e "admin\nlogin\ntest\napi\nconfig\nbackup" > /home/security/wordlists/common.txt \
+    && chown -R security:security /home/security
+
+# Script de inicio básico y web interface
+COPY entrypoint.simple.sh /entrypoint.sh
+COPY simple-web.py /home/security/simple-web.py
+COPY Logotipo_ES-03.png /home/security/Logotipo_ES-03.png
+RUN chmod +x /entrypoint.sh && chmod +x /home/security/simple-web.py
+
+# Exponer puerto SSH
+EXPOSE 22 8080
+
+# Variables de entorno
+ENV USER=security
+ENV HOME=/home/security
+
+# Cambiar a usuario security
+USER security
+
+# Punto de entrada
+ENTRYPOINT ["/entrypoint.sh"]
+CMD ["sleep", "infinity"]

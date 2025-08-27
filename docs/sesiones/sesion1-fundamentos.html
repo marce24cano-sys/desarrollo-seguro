@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>Sesión 1: Fundamentos de Seguridad Web - ES Consulting OWASP Lab</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #18203B;
+            background: #f8f9fa;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #18203B 0%, #124D85 50%, #38BBDD 100%);
+            color: white;
+            text-align: center;
+            padding: 30px 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            color: white !important;
+            font-size: 1.8rem;
+            margin: 0;
+        }
+        
+        .nav {
+            margin-bottom: 30px;
+        }
+        
+        .nav a {
+            display: inline-block;
+            background: linear-gradient(45deg, #124D85, #38BBDD);
+            color: white;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 5px;
+            margin-right: 10px;
+            margin-bottom: 10px;
+            transition: all 0.3s;
+        }
+        
+        .nav a:hover {
+            background: linear-gradient(45deg, #18203B, #124D85);
+            transform: translateY(-2px);
+        }
+        
+        .content {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 2px 10px rgba(24, 32, 59, 0.1);
+        }
+        
+        h1 {
+            color: #18203B;
+            font-size: 2.2rem;
+            margin-bottom: 15px;
+        }
+        
+        h2 {
+            color: #124D85;
+            font-size: 1.5rem;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            border-left: 4px solid #38BBDD;
+            padding-left: 15px;
+        }
+        
+        h3 {
+            color: #124D85;
+            font-size: 1.2rem;
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+        
+        .meta {
+            background: rgba(56, 187, 221, 0.1);
+            padding: 15px;
+            border-left: 4px solid #38BBDD;
+            margin-bottom: 25px;
+            border-radius: 5px;
+        }
+        
+        .meta strong {
+            color: #124D85;
+        }
+        
+        ul, ol {
+            margin-left: 20px;
+            margin-bottom: 15px;
+        }
+        
+        li {
+            margin-bottom: 8px;
+        }
+        
+        .exercise {
+            background: rgba(56, 187, 221, 0.1);
+            padding: 25px;
+            border-radius: 8px;
+            margin: 25px 0;
+            border-left: 4px solid #38BBDD;
+        }
+        
+        .exercise h3 {
+            color: #124D85;
+            margin-top: 0;
+            margin-bottom: 15px;
+        }
+        
+        .step {
+            background: rgba(24, 32, 59, 0.05);
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 6px;
+            border-left: 3px solid #124D85;
+        }
+        
+        .step-number {
+            background: #124D85;
+            color: white;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+        
+        .hint {
+            background: rgba(162, 163, 164, 0.1);
+            border: 1px solid #A2A3A4;
+            border-radius: 8px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .hint-header {
+            background: linear-gradient(45deg, #A2A3A4, #18203B);
+            color: white;
+            padding: 12px 20px;
+            cursor: pointer;
+            user-select: none;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.3s ease;
+        }
+        
+        .hint-header:hover {
+            background: linear-gradient(45deg, #18203B, #124D85);
+        }
+        
+        .hint-content {
+            padding: 0;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease, padding 0.3s ease;
+        }
+        
+        .hint-content.active {
+            padding: 20px;
+            max-height: 1000px;
+        }
+        
+        .hint-arrow {
+            transition: transform 0.3s ease;
+        }
+        
+        .hint-arrow.active {
+            transform: rotate(180deg);
+        }
+        
+        .tools {
+            background: rgba(162, 163, 164, 0.1);
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        
+        .highlight {
+            background: rgba(56, 187, 221, 0.1);
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: #A2A3A4;
+        }
+        
+        code {
+            background: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            color: #18203B;
+        }
+        
+        .important {
+            background: rgba(255, 193, 7, 0.1);
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+        
+        .warning {
+            background: rgba(220, 53, 69, 0.1);
+            border-left: 4px solid #dc3545;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div style="margin-bottom: 15px; font-size: 1.1rem; color: rgba(255,255,255,0.9); font-weight: 600;">
+                🏢 ES Consulting | Security Training Lab
+            </div>
+            <div style="display: flex; align-items: center; justify-content: center; gap: 20px; margin-bottom: 15px;">
+                <img src="../assets/Logotipo_ES-03.png?v=2024" alt="ES Consulting" style="height: 40px; width: auto;">
+                <h1>Sesión 1: Fundamentos de Seguridad Web</h1>
+            </div>
+            <p style="margin: 0; opacity: 0.9;">Construyendo las bases para un desarrollo seguro</p>
+        </div>
+        
+        <div class="nav">
+            <a href="../index.html">← Volver a Documentación</a>
+            <a href="http://localhost:8080" target="_blank">🏠 Dashboard</a>
+            <a href="sesion2-access-injection.html">Sesión 2 →</a>
+        </div>
+        
+        <div class="content">
+            <div class="meta">
+                <strong>Duración:</strong> 2 horas<br>
+                <strong>Nivel:</strong> Introductorio<br>
+                <strong>Prerequisitos:</strong> Conocimientos básicos de desarrollo web<br>
+                <strong>Objetivos OWASP:</strong> Comprensión general del Top 10 2021
+            </div>
+
+            <h2>★ Objetivos de Aprendizaje</h2>
+            <p>Al finalizar esta sesión, serás capaz de:</p>
+            <ul>
+                <li>Comprender los principios fundamentales de seguridad en aplicaciones web</li>
+                <li>Aplicar los principios CIA (Confidencialidad, Integridad, Disponibilidad)</li>
+                <li>Analizar el protocolo HTTP desde una perspectiva de seguridad</li>
+                <li>Identificar vulnerabilidades comunes en aplicaciones modernas</li>
+                <li>Utilizar herramientas básicas de análisis de seguridad</li>
+                <li>Reconocer las 10 vulnerabilidades principales según OWASP 2021</li>
+            </ul>
+
+            <h2>📋 Agenda Detallada</h2>
+
+            <h3>Parte 1: Introducción a la Seguridad Web (30 min)</h3>
+            <ul>
+                <li><strong>¿Por qué es crítica la seguridad web?</strong> - Estadísticas e impacto empresarial</li>
+                <li><strong>Panorama actual de amenazas</strong> - Ataques más comunes en 2024</li>
+                <li><strong>Marco de trabajo OWASP</strong> - Historia, metodología y recursos</li>
+                <li><strong>Introducción al Top 10 2021</strong> - Cambios respecto a versiones anteriores</li>
+            </ul>
+
+            <h3>Parte 2: Principios CIA (30 min)</h3>
+            <ul>
+                <li><strong>Confidencialidad:</strong> Protección contra acceso no autorizado</li>
+                <li><strong>Integridad:</strong> Prevención de modificaciones no autorizadas</li>
+                <li><strong>Disponibilidad:</strong> Garantía de acceso cuando se requiere</li>
+                <li><strong>Ejercicios prácticos:</strong> Identificación de violaciones CIA</li>
+            </ul>
+
+            <h3>Parte 3: HTTP y Conceptos Web (45 min)</h3>
+            <ul>
+                <li><strong>Revisión del protocolo HTTP</strong> - Request/Response cycle</li>
+                <li><strong>Métodos HTTP importantes</strong> - GET, POST, PUT, DELETE, OPTIONS</li>
+                <li><strong>Headers de seguridad</strong> - CSP, HSTS, X-Frame-Options</li>
+                <li><strong>Gestión de sesiones</strong> - Cookies, tokens, autenticación</li>
+                <li><strong>HTTPS vs HTTP</strong> - TLS/SSL, certificados, PKI</li>
+            </ul>
+
+            <h3>Parte 4: Vulnerabilidades y Herramientas (30 min)</h3>
+            <ul>
+                <li><strong>Tour por el OWASP Top 10 2021</strong> - Vista general de cada categoría</li>
+                <li><strong>Herramientas del laboratorio</strong> - Burp Suite, navegador, APIs</li>
+                <li><strong>Metodología de testing</strong> - Enfoque sistemático</li>
+            </ul>
+
+            <h3>Cierre y Q&A (5 min)</h3>
+
+            <div class="exercise">
+                <h2>⚙️ Ejercicios Prácticos Paso a Paso</h2>
+
+                <h3>Ejercicio 1: Explorando el Laboratorio OWASP</h3>
+                <p><strong>Objetivo:</strong> Familiarizarse con el entorno de laboratorio y las aplicaciones vulnerables.</p>
+                
+                <div class="step">
+                    <span class="step-number">1</span>
+                    <strong>Acceso al Dashboard:</strong>
+                    <p>Abre tu navegador y navega a <code>http://localhost:8080</code></p>
+                    <p>Deberías ver el dashboard principal con el logo de ES Consulting y las 5 sesiones programadas.</p>
+                </div>
+
+                <div class="step">
+                    <span class="step-number">2</span>
+                    <strong>Explorar Juice Shop:</strong>
+                    <p>Haz clic en "Acceder" en la tarjeta de OWASP Juice Shop, o navega directamente a <code>http://localhost:3000</code></p>
+                    <p>Explora la aplicación como un usuario normal: regístrate, navega por productos, añade items al carrito.</p>
+                </div>
+
+                <div class="step">
+                    <span class="step-number">3</span>
+                    <strong>Examinar DVWA:</strong>
+                    <p>Accede a DVWA en <code>http://localhost:8081</code></p>
+                    <p>Credenciales por defecto: <code>admin/password</code></p>
+                    <p>Explora las diferentes secciones del menú lateral.</p>
+                </div>
+
+                <div class="hint">
+                    <div class="hint-header" onclick="toggleHint('hint1')">
+                        💡 HINT: ¿Qué información sensible puedes observar?
+                        <span class="hint-arrow" id="hint1-arrow">▼</span>
+                    </div>
+                    <div class="hint-content" id="hint1">
+                        <strong>Observaciones de seguridad que deberías notar:</strong>
+                        <ul>
+                            <li><strong>En Juice Shop:</strong> La URL de administración puede estar expuesta, errores que revelan información del sistema</li>
+                            <li><strong>En DVWA:</strong> Credenciales por defecto muy simples, configuración de seguridad visible</li>
+                            <li><strong>Headers HTTP:</strong> Abre las herramientas de desarrollador (F12) y observa los headers de respuesta</li>
+                            <li><strong>Cookies:</strong> Examina las cookies que se establecen y su configuración de seguridad</li>
+                        </ul>
+                        <p><strong>Pregunta de reflexión:</strong> ¿Cuáles de estos hallazgos representan violaciones a los principios CIA?</p>
+                    </div>
+                </div>
+
+                <h3>Ejercicio 2: Análisis de Headers HTTP</h3>
+                <p><strong>Objetivo:</strong> Identificar headers de seguridad presentes y ausentes en aplicaciones web.</p>
+
+                <div class="step">
+                    <span class="step-number">1</span>
+                    <strong>Abre las Herramientas de Desarrollador:</strong>
+                    <p>En cualquier aplicación del laboratorio, presiona <code>F12</code> o <code>Ctrl+Shift+I</code></p>
+                    <p>Ve a la pestaña "Network" o "Red"</p>
+                </div>
+
+                <div class="step">
+                    <span class="step-number">2</span>
+                    <strong>Recarga la página:</strong>
+                    <p>Presiona <code>F5</code> para capturar el tráfico HTTP</p>
+                    <p>Haz clic en la primera request (normalmente la página principal)</p>
+                </div>
+
+                <div class="step">
+                    <span class="step-number">3</span>
+                    <strong>Examina los Response Headers:</strong>
+                    <p>En la sección de headers, busca los siguientes headers de seguridad:</p>
+                    <ul>
+                        <li><code>Content-Security-Policy</code></li>
+                        <li><code>X-Frame-Options</code></li>
+                        <li><code>X-Content-Type-Options</code></li>
+                        <li><code>Strict-Transport-Security</code></li>
+                        <li><code>X-XSS-Protection</code></li>
+                    </ul>
+                </div>
+
+                <div class="hint">
+                    <div class="hint-header" onclick="toggleHint('hint2')">
+                        💡 HINT: Interpretando los resultados de headers
+                        <span class="hint-arrow" id="hint2-arrow">▼</span>
+                    </div>
+                    <div class="hint-content" id="hint2">
+                        <strong>Análisis típico de headers en nuestro laboratorio:</strong>
+                        <ul>
+                            <li><strong>Juice Shop:</strong> Aplicación intencionalmente vulnerable, por lo que faltan muchos headers de seguridad</li>
+                            <li><strong>DVWA:</strong> También vulnerable por diseño, headers de seguridad mínimos</li>
+                            <li><strong>Dashboard (nginx):</strong> Algunos headers de seguridad básicos están configurados</li>
+                        </ul>
+                        <p><strong>Headers que probablemente están ausentes:</strong></p>
+                        <ul>
+                            <li><code>Content-Security-Policy</code> - Permite ataques XSS</li>
+                            <li><code>Strict-Transport-Security</code> - No fuerza HTTPS</li>
+                            <li><code>X-Frame-Options</code> - Permite clickjacking</li>
+                        </ul>
+                        <p><strong>Impacto:</strong> Cada header ausente representa una oportunidad de ataque específica.</p>
+                    </div>
+                </div>
+
+                <h3>Ejercicio 3: Identificando Principios CIA en Acción</h3>
+                <p><strong>Objetivo:</strong> Aplicar los conceptos CIA a escenarios reales del laboratorio.</p>
+
+                <div class="step">
+                    <span class="step-number">1</span>
+                    <strong>Escenario de Confidencialidad:</strong>
+                    <p>En Juice Shop, intenta acceder a <code>http://localhost:3000/ftp</code></p>
+                    <p>Observa qué información está expuesta públicamente.</p>
+                </div>
+
+                <div class="step">
+                    <span class="step-number">2</span>
+                    <strong>Escenario de Integridad:</strong>
+                    <p>En las herramientas de desarrollador, ve a "Application" > "Cookies"</p>
+                    <p>Examina las cookies establecidas por las aplicaciones.</p>
+                    <p>¿Podrías modificar estos valores fácilmente?</p>
+                </div>
+
+                <div class="step">
+                    <span class="step-number">3</span>
+                    <strong>Escenario de Disponibilidad:</strong>
+                    <p>Accede a la interfaz de herramientas: <code>http://localhost:8084</code></p>
+                    <p>Ejecuta un escaneo nmap contra localhost para ver qué servicios están disponibles.</p>
+                </div>
+
+                <div class="hint">
+                    <div class="hint-header" onclick="toggleHint('hint3')">
+                        💡 HINT: Soluciones y explicaciones CIA
+                        <span class="hint-arrow" id="hint3-arrow">▼</span>
+                    </div>
+                    <div class="hint-content" id="hint3">
+                        <h4>Análisis de Confidencialidad:</h4>
+                        <ul>
+                            <li><strong>Directorio /ftp expuesto:</strong> Revela archivos que deberían ser privados</li>
+                            <li><strong>Violación:</strong> Información sensible accesible sin autenticación</li>
+                            <li><strong>Impacto:</strong> Revelación de datos, posible escalación de ataques</li>
+                        </ul>
+                        
+                        <h4>Análisis de Integridad:</h4>
+                        <ul>
+                            <li><strong>Cookies modificables:</strong> Pueden contener tokens de sesión o roles de usuario</li>
+                            <li><strong>Violación:</strong> Datos críticos no protegidos contra modificación</li>
+                            <li><strong>Impacto:</strong> Escalación de privilegios, suplantación de identidad</li>
+                        </ul>
+                        
+                        <h4>Análisis de Disponibilidad:</h4>
+                        <ul>
+                            <li><strong>Servicios expuestos:</strong> El escaneo nmap revelará puertos abiertos</li>
+                            <li><strong>Consideración:</strong> Muchos servicios = mayor superficie de ataque</li>
+                            <li><strong>Balance:</strong> Funcionalidad vs. seguridad</li>
+                        </ul>
+                        
+                        <p><strong>Comando nmap sugerido:</strong> <code>nmap -sV localhost</code></p>
+                    </div>
+                </div>
+
+                <h3>Ejercicio 4: Configuración y Primeros Pasos con Burp Suite</h3>
+                <p><strong>Objetivo:</strong> Configurar Burp Suite Community Edition como proxy interceptor y familiarizarse con su interfaz.</p>
+                
+                <div class="important">
+                    <h4>↓ Instalación de Burp Suite</h4>
+                    <p><strong>Si no tienes Burp Suite instalado:</strong></p>
+                    <ol>
+                        <li>Descarga <strong>Burp Suite Community Edition</strong> desde <a href="https://portswigger.net/burp/communitydownload" target="_blank">portswigger.net</a></li>
+                        <li>Instala siguiendo las instrucciones para tu sistema operativo</li>
+                        <li>La versión Community es gratuita y suficiente para este curso</li>
+                    </ol>
+                </div>
+
+                <div class="step">
+                    <span class="step-number">1</span>
+                    <strong>Iniciar Burp Suite:</strong>
+                    <p>Abre Burp Suite Community Edition</p>
+                    <p>Acepta la configuración por defecto en el proyecto temporal</p>
+                    <p>Familiarízate con las pestañas principales: <strong>Target</strong>, <strong>Proxy</strong>, <strong>Intruder</strong>, <strong>Repeater</strong></p>
+                </div>
+
+                <div class="step">
+                    <span class="step-number">2</span>
+                    <strong>Configurar el Proxy del Navegador:</strong>
+                    <p>Ve a la pestaña <strong>Proxy > Options</strong> en Burp Suite</p>
+                    <p>Verifica que el proxy esté ejecutándose en <code>127.0.0.1:8080</code></p>
+                    <p><strong>En tu navegador (Firefox recomendado):</strong></p>
+                    <ul>
+                        <li>Ve a Settings > Network Settings > Settings</li>
+                        <li>Selecciona "Manual proxy configuration"</li>
+                        <li>HTTP Proxy: <code>127.0.0.1</code> Port: <code>8080</code></li>
+                        <li>Marca "Use this proxy server for all protocols"</li>
+                    </ul>
+                </div>
+
+                <div class="step">
+                    <span class="step-number">3</span>
+                    <strong>Instalar el Certificado CA de Burp:</strong>
+                    <p>Con el proxy configurado, navega a <code>http://burpsuite</code></p>
+                    <p>Descarga "CA Certificate" en la esquina superior derecha</p>
+                    <p><strong>En Firefox:</strong> Settings > Privacy & Security > Certificates > View Certificates > Import</p>
+                    <p>Selecciona el certificado descargado y marca "Trust this CA to identify websites"</p>
+                </div>
+
+                <div class="step">
+                    <span class="step-number">4</span>
+                    <strong>Primera Interceptación:</strong>
+                    <p>En Burp, ve a <strong>Proxy > Intercept</strong> y asegúrate que esté "Intercept is on"</p>
+                    <p>En tu navegador, navega a <code>http://localhost:3000</code> (Juice Shop)</p>
+                    <p>Observa que la request se pausa en Burp Suite</p>
+                    <p>Examina los headers, método HTTP, y parámetros</p>
+                    <p>Haz clic en <strong>"Forward"</strong> para continuar</p>
+                </div>
+
+                <div class="step">
+                    <span class="step-number">5</span>
+                    <strong>Explorando la Pestaña Target:</strong>
+                    <p>Ve a <strong>Target > Site map</strong></p>
+                    <p>Navega por diferentes páginas de Juice Shop (productos, login, registro)</p>
+                    <p>Observa cómo se va poblando el mapa del sitio automáticamente</p>
+                    <p>Examina las diferentes requests y responses capturadas</p>
+                </div>
+
+                <div class="hint">
+                    <div class="hint-header" onclick="toggleHint('hint4')">
+                        💡 HINT: Interpretando la información en Burp Suite
+                        <span class="hint-arrow" id="hint4-arrow">▼</span>
+                    </div>
+                    <div class="hint-content" id="hint4">
+                        <h4>» Qué buscar en las requests interceptadas:</h4>
+                        <ul>
+                            <li><strong>Headers interesantes:</strong>
+                                <ul>
+                                    <li><code>User-Agent</code> - Información del navegador</li>
+                                    <li><code>Authorization</code> - Tokens de autenticación</li>
+                                    <li><code>Cookie</code> - Datos de sesión</li>
+                                    <li><code>X-Custom-Headers</code> - Headers personalizados de la aplicación</li>
+                                </ul>
+                            </li>
+                            <li><strong>En la pestaña Target:</strong>
+                                <ul>
+                                    <li>URLs que revelan estructura de la aplicación</li>
+                                    <li>Endpoints de APIs (/api/, /rest/, /graphql)</li>
+                                    <li>Archivos estáticos que pueden contener información sensible</li>
+                                    <li>Parámetros en URLs que podrían ser vulnerables</li>
+                                </ul>
+                            </li>
+                            <li><strong>Códigos de respuesta importantes:</strong>
+                                <ul>
+                                    <li><code>200 OK</code> - Exitoso</li>
+                                    <li><code>401 Unauthorized</code> - Requiere autenticación</li>
+                                    <li><code>403 Forbidden</code> - Acceso denegado (posible bypass)</li>
+                                    <li><code>500 Internal Server Error</code> - Error del servidor (puede revelar información)</li>
+                                </ul>
+                            </li>
+                        </ul>
+                        <h4>» Tips Pro para Burp Suite:</h4>
+                        <ul>
+                            <li><strong>Scope:</strong> En Target, define el scope para enfocarte solo en tu aplicación objetivo</li>
+                            <li><strong>Intercept filtrado:</strong> En Proxy > Options, configura filtros para no interceptar imágenes/CSS</li>
+                            <li><strong>Hotkeys útiles:</strong> Ctrl+R para enviar a Repeater, Ctrl+I para enviar a Intruder</li>
+                            <li><strong>Repeater:</strong> Perfecto para modificar y reenviar requests manualmente</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="warning">
+                    <h4>⚠ Configuración Importante para el Curso</h4>
+                    <p><strong>Mantén esta configuración para todas las sesiones:</strong></p>
+                    <ul>
+                        <li>[✓] Burp Suite proxy en 127.0.0.1:8080</li>
+                        <li>[✓] Navegador configurado para usar el proxy</li>
+                        <li>[✓] Certificado CA instalado para HTTPS</li>
+                        <li>[✓] Scope configurado para localhost (8080, 3000, 8081, 8085)</li>
+                    </ul>
+                    <p><strong>En las siguientes sesiones usaremos:</strong></p>
+                    <ul>
+                        <li><strong>Sesión 2:</strong> Proxy + Repeater para manipular requests de autorización e inyección</li>
+                        <li><strong>Sesión 3:</strong> Análisis de tokens JWT y cookies de sesión</li>
+                        <li><strong>Sesión 4:</strong> Scanner automático para detectar vulnerabilidades</li>
+                        <li><strong>Sesión 5:</strong> Intruder para ataques automatizados y fuzzing</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="important">
+                <h3>⚠ Principios Importantes a Recordar</h3>
+                <ul>
+                    <li><strong>Seguridad por capas:</strong> Nunca confíes en un solo control de seguridad</li>
+                    <li><strong>Principio de menor privilegio:</strong> Otorga solo los permisos mínimos necesarios</li>
+                    <li><strong>Validación de entrada:</strong> Nunca confíes en datos del usuario</li>
+                    <li><strong>Seguridad por defecto:</strong> Los sistemas deben ser seguros desde el inicio</li>
+                </ul>
+            </div>
+
+            <div class="tools">
+                <h2>⚙️ Herramientas Utilizadas en Esta Sesión</h2>
+                <ul>
+                    <li><strong>★ Burp Suite Community Edition:</strong> Herramienta PRINCIPAL para proxy, interceptación y análisis de requests HTTP/HTTPS (esencial para todo el curso)</li>
+                    <li><strong>Navegador web:</strong> Firefox/Chrome con herramientas de desarrollador (configurado con proxy Burp)</li>
+                    <li><strong>OWASP Juice Shop:</strong> Aplicación moderna vulnerable para testing de seguridad</li>
+                    <li><strong>DVWA:</strong> Aplicación clásica para aprender vulnerabilidades web fundamentales</li>
+                    <li><strong>Interfaz de herramientas:</strong> nmap, sqlmap accesibles vía web para complementar Burp Suite</li>
+                    <li><strong>Dashboard del laboratorio:</strong> Punto central de navegación para todas las aplicaciones</li>
+                </ul>
+                
+                <div style="background: rgba(255, 193, 7, 0.1); padding: 15px; border-left: 4px solid #ffc107; margin-top: 15px; border-radius: 5px;">
+                    <p><strong>⚠️ Importante:</strong> Burp Suite será nuestra herramienta principal en TODAS las sesiones. Asegúrate de completar su configuración en esta sesión antes de continuar.</p>
+                </div>
+            </div>
+
+            <div class="highlight">
+                <h2>📚 Recursos para Profundizar</h2>
+                <ul>
+                    <li><a href="https://owasp.org/Top10/" target="_blank">🔗 OWASP Top 10 2021 (Documento oficial)</a></li>
+                    <li><a href="https://cheatsheetseries.owasp.org/" target="_blank">🔗 OWASP Cheat Sheet Series</a></li>
+                    <li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers" target="_blank">🔗 HTTP Headers Reference (MDN)</a></li>
+                    <li><a href="https://portswigger.net/web-security" target="_blank">🔗 Web Security Academy (PortSwigger)</a></li>
+                    <li><a href="https://owasp.org/www-community/Security_by_Design_Principles" target="_blank">🔗 Security by Design Principles</a></li>
+                </ul>
+            </div>
+
+            <h2>✅ Evaluación y Próximos Pasos</h2>
+            <p><strong>Para considerar esta sesión completada, debes poder:</strong></p>
+            <ul>
+                <li>[✓] Explicar los tres principios CIA con ejemplos prácticos</li>
+                <li>[✓] Identificar al menos 5 headers de seguridad y su propósito</li>
+                <li>[✓] Navegar cómodamente por las aplicaciones del laboratorio</li>
+                <li>[✓] Usar las herramientas de desarrollador para análisis básico</li>
+                <li>[✓] <strong>Configurar y usar Burp Suite como proxy interceptor</strong></li>
+                <li>[✓] <strong>Interceptar y analizar requests HTTP en Burp Suite</strong></li>
+                <li>[✓] <strong>Navegar por la interfaz de Burp (Target, Proxy, Repeater)</strong></li>
+                <li>[✓] Reconocer las 10 categorías del OWASP Top 10 2021</li>
+            </ul>
+            
+            <div style="background: rgba(56, 187, 221, 0.1); padding: 15px; border-radius: 5px; margin: 15px 0;">
+                <p><strong>🎯 Preparación crítica para la Sesión 2:</strong></p>
+                <p>La correcta configuración de Burp Suite es <strong>ESENCIAL</strong> para las siguientes sesiones. Sin Burp Suite funcionando correctamente, no podrás realizar los ejercicios prácticos de inyección SQL, bypass de autorización, y manipulación de tokens.</p>
+            </div>
+
+            <div class="warning">
+                <h3>🚨 Consideraciones Éticas Importantes</h3>
+                <p><strong>RECUERDA SIEMPRE:</strong></p>
+                <ul>
+                    <li>Estas técnicas son solo para entornos de laboratorio y sistemas propios</li>
+                    <li>Nunca testees sistemas sin autorización explícita y por escrito</li>
+                    <li>El conocimiento de seguridad conlleva responsabilidad ética</li>
+                    <li>Reporta vulnerabilidades de forma responsable</li>
+                </ul>
+            </div>
+
+            <p style="text-align: center; margin-top: 30px; font-weight: bold; color: #124D85;">
+                🎯 ¡Prepárate para la Sesión 2: Control de Acceso e Inyección!
+            </p>
+        </div>
+        
+        <div class="footer">
+            <p>© 2024 ES Consulting | OWASP Top 10 2021 Security Training Lab</p>
+            <p>Material desarrollado para capacitación profesional en seguridad de aplicaciones web</p>
+        </div>
+    </div>
+
+    <script>
+        function toggleHint(hintId) {
+            const content = document.getElementById(hintId);
+            const arrow = document.getElementById(hintId + '-arrow');
+            
+            content.classList.toggle('active');
+            arrow.classList.toggle('active');
+        }
+        
+        // Force refresh if cached
+        if (performance.navigation.type === performance.navigation.TYPE_BACK_FORWARD) {
+            location.reload(true);
+        }
+    </script>
+</body>
+</html>

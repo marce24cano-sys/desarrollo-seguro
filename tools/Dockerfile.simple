@@ -1,0 +1,90 @@
+# Dockerfile simplificado para herramientas de seguridad OWASP
+FROM ubuntu:22.04
+
+# Evitar prompts interactivos durante la instalación
+ENV DEBIAN_FRONTEND=noninteractive
+ENV TZ=UTC
+
+# Metadatos
+LABEL maintainer="OWASP Lab"
+LABEL description="Contenedor básico con herramientas de testing de seguridad"
+LABEL version="1.0"
+
+# Actualizar sistema e instalar dependencias básicas
+RUN apt-get update && apt-get install -y \
+    curl \
+    wget \
+    git \
+    python3 \
+    python3-pip \
+    nodejs \
+    npm \
+    unzip \
+    net-tools \
+    nmap \
+    nikto \
+    sqlite3 \
+    postgresql-client \
+    mysql-client \
+    jq \
+    libxml2-utils \
+    openssl \
+    ca-certificates \
+    supervisor \
+    && rm -rf /var/lib/apt/lists/*
+
+# Instalar sqlmap (herramienta esencial)
+RUN git clone --depth 1 https://github.com/sqlmapproject/sqlmap.git /opt/sqlmap \
+    && ln -s /opt/sqlmap/sqlmap.py /usr/local/bin/sqlmap
+
+# Instalar herramientas Python básicas
+RUN pip3 install --no-cache-dir \
+    requests \
+    beautifulsoup4 \
+    urllib3
+
+# Instalar herramientas Node.js básicas
+RUN npm install -g \
+    retire \
+    jwt-cli
+
+# Crear usuario para las herramientas
+RUN useradd -m -s /bin/bash security \
+    && echo 'security:security' | chpasswd
+
+# Configurar directorio de trabajo
+WORKDIR /home/security
+
+# Copiar scripts útiles
+COPY scripts/ /home/security/scripts/
+RUN chmod +x /home/security/scripts/*.sh 2>/dev/null || true
+
+# Crear directorios para resultados
+RUN mkdir -p /home/security/{results,wordlists,payloads} \
+    && chown -R security:security /home/security
+
+# Descargar wordlists básicas (versión más pequeña)
+RUN mkdir -p /home/security/wordlists && \
+    wget -q https://raw.githubusercontent.com/danielmiessler/SecLists/master/Discovery/Web-Content/common.txt \
+    -O /home/security/wordlists/common.txt || echo "# Common wordlist" > /home/security/wordlists/common.txt
+
+# Configurar supervisor básico
+RUN mkdir -p /var/log/supervisor
+
+# Script de inicio básico
+COPY entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
+
+# Exponer puerto para herramientas web
+EXPOSE 8080
+
+# Variables de entorno
+ENV USER=security
+ENV HOME=/home/security
+
+# Cambiar a usuario security
+USER security
+
+# Punto de entrada
+ENTRYPOINT ["/entrypoint.sh"]
+CMD ["sleep", "infinity"]

@@ -1,0 +1,92 @@
+version: "3.8"
+
+services:
+  # Dashboard principal - Portal de entrada al laboratorio
+  dashboard:
+    image: nginx:alpine
+    container_name: owasp-dashboard
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx/dashboard.html:/usr/share/nginx/html/index.html:ro
+      - ./nginx/nginx.minimal.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./nginx/assets:/usr/share/nginx/html/assets:ro
+    networks:
+      - owasp-lab
+    restart: unless-stopped
+
+  # OWASP Juice Shop - Aplicación moderna vulnerable
+  juice-shop:
+    image: bkimminich/juice-shop:latest
+    container_name: juice-shop
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=unsafe
+    networks:
+      - owasp-lab
+    restart: unless-stopped
+
+  # DVWA - Damn Vulnerable Web Application
+  dvwa:
+    image: vulnerables/web-dvwa:latest
+    container_name: dvwa
+    ports:
+      - "8081:80"
+    environment:
+      - MYSQL_ROOT_PASSWORD=dvwa
+      - MYSQL_DATABASE=dvwa
+      - MYSQL_USER=dvwa
+      - MYSQL_PASSWORD=p@ssw0rd
+    networks:
+      - owasp-lab
+    restart: unless-stopped
+
+  # Servidor de documentación local
+  docs:
+    image: nginx:alpine
+    container_name: owasp-docs
+    ports:
+      - "8083:80"
+    volumes:
+      - ./docs:/usr/share/nginx/html:ro
+      - ./docs/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      - owasp-lab
+    restart: unless-stopped
+
+  # API vulnerable para testing de APIs
+  vulnerable-api:
+    build:
+      context: ./vulnerable-api
+      dockerfile: Dockerfile
+    container_name: vulnerable-api
+    ports:
+      - "8085:3000"
+    networks:
+      - owasp-lab
+    restart: unless-stopped
+
+  # Herramientas de testing básicas
+  tools:
+    build:
+      context: ./tools
+      dockerfile: Dockerfile.ultra-simple
+    container_name: owasp-tools
+    ports:
+      - "8084:8080"  # Para acceso a herramientas web
+      - "2222:22"    # SSH access
+    volumes:
+      - ./shared:/shared
+    networks:
+      - owasp-lab
+    restart: unless-stopped
+    stdin_open: true
+    tty: true
+
+networks:
+  owasp-lab:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16

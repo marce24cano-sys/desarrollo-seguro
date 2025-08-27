@@ -1,0 +1,132 @@
+# Docker
+.env
+docker-compose.override.yml
+.docker/
+
+# Logs
+*.log
+logs/
+
+# Runtime data
+pids/
+*.pid
+*.seed
+*.pid.lock
+
+# Coverage directory used by tools like istanbul
+coverage/
+*.lcov
+
+# nyc test coverage
+.nyc_output/
+
+# Dependency directories
+node_modules/
+jspm_packages/
+
+# Optional npm cache directory
+.npm
+
+# Optional REPL history
+.node_repl_history
+
+# Output of 'npm pack'
+*.tgz
+
+# Yarn Integrity file
+.yarn-integrity
+
+# dotenv environment variables file
+.env
+.env.test
+.env.local
+.env.production
+
+# IDE specific files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Backup files
+*.backup
+*.bak
+*.tmp
+
+# Database files (if any are created locally)
+*.sqlite
+*.db
+
+# Results and outputs from security tools
+shared/results/*.txt
+shared/results/*.html
+shared/results/*.xml
+shared/results/*.json
+
+# SSH keys (if any are generated)
+*.pem
+*.key
+id_rsa*
+*.pub
+
+# Certificate files
+*.crt
+*.cert
+*.p12
+*.pfx
+
+# Compressed files
+*.zip
+*.tar.gz
+*.rar
+
+# Temporary directories
+tmp/
+temp/
+
+# Docker volumes data (if using bind mounts locally)
+data/
+volumes/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Security testing output files
+*_scan_results*
+*_payload*
+*_wordlist*
+burp_state*
+burp_project*
+
+# Local development overrides
+docker-compose.local.yml
+config.local.*
